@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101827" />
+  <title>MLPR Dashboard 2570</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><div class="eyebrow">TEAM PERFORMANCE</div><h1>MLPR Dashboard <span>2570</span></h1><p>ระบบบันทึกและสรุปยอดงานประจำเดือน</p></div>
+    <button id="adminOpen" class="btn btn-ghost">เข้าสู่ระบบ Admin</button>
+  </header>
+  <main class="wrap">
+    <section id="setupNotice" class="notice hidden">
+      <b>ยังไม่ได้เชื่อมต่อฐานข้อมูล</b>
+      <p>เปิดไฟล์ <code>config.js</code> แล้วใส่ Supabase Project URL และ anon key ก่อนเผยแพร่เว็บไซต์</p>
+    </section>
+    <section class="toolbar panel">
+      <div class="field"><label for="monthSelect">เดือนที่แสดง</label><select id="monthSelect"></select></div>
+      <div class="field"><label for="yearSelect">ปี</label><select id="yearSelect"><option value="2027">2570 (2027)</option><option value="2026">2569 (2026)</option></select></div>
+      <div class="field grow"><label for="employeeFilter">พนักงาน</label><select id="employeeFilter"><option value="ทั้งหมด">ทุกคน</option></select></div>
+      <button id="refreshBtn" class="btn btn-light">รีเฟรชข้อมูล</button>
+    </section>
+
+    <section class="stats" id="stats">
+      <article class="stat panel"><span>ยอดรวมเดือนนี้</span><strong id="totalMonth">0</strong><small>รายการงานทั้งหมด</small></article>
+      <article class="stat panel"><span>จำนวนรายการ</span><strong id="countMonth">0</strong><small>รายการที่บันทึก</small></article>
+      <article class="stat panel"><span>พนักงานที่ลงยอด</span><strong id="activeStaff">0/4</strong><small>คนในเดือนนี้</small></article>
+    </section>
+
+    <section class="grid-main">
+      <section class="panel form-panel">
+        <div class="section-head"><div><div class="eyebrow">DAILY ENTRY</div><h2>บันทึกยอดงาน</h2></div><span class="tag">พนักงาน</span></div>
+        <form id="entryForm">
+          <div class="field"><label for="entryDate">วันที่ทำงาน</label><input id="entryDate" type="date" required /></div>
+          <div class="field"><label for="entryEmployee">ชื่อพนักงาน</label><select id="entryEmployee" required></select></div>
+          <div class="field"><label for="entryType">ประเภทงาน</label><select id="entryType" required></select></div>
+          <div class="field"><label for="entryQty">จำนวนยอด</label><input id="entryQty" type="number" min="1" step="1" placeholder="ระบุจำนวน" required /></div>
+          <button class="btn btn-primary full" type="submit">บันทึกข้อมูล</button>
+          <p id="formMessage" class="message" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel summary-panel">
+        <div class="section-head"><div><div class="eyebrow">MONTHLY OVERVIEW</div><h2>สรุปยอดตามประเภทงาน</h2></div></div>
+        <div id="typeSummary" class="type-summary"><p class="muted">กำลังโหลดข้อมูล...</p></div>
+      </section>
+    </section>
+
+    <section class="panel table-panel">
+      <div class="section-head"><div><div class="eyebrow">RECORDS</div><h2>รายการบันทึกประจำเดือน</h2></div><span id="recordCount" class="tag">0 รายการ</span></div>
+      <div class="table-scroll"><table><thead><tr><th>วันที่</th><th>พนักงาน</th><th>ประเภทงาน</th><th class="num">ยอด</th><th class="admin-col">จัดการ</th></tr></thead><tbody id="recordsBody"><tr><td colspan="5" class="empty">ยังไม่มีข้อมูล</td></tr></tbody></table></div>
+    </section>
+
+    <section id="adminPanel" class="panel admin-panel hidden">
+      <div class="section-head"><div><div class="eyebrow">ADMIN CONTROL</div><h2>จัดการวันหยุด / วันทำงาน</h2></div><button id="adminLogout" class="btn btn-ghost">ออกจากระบบ</button></div>
+      <p class="muted">วันอาทิตย์และวันจันทร์เป็นวันหยุดเริ่มต้นของทีม 1 สามารถเปลี่ยนสถานะรายวันได้จากปฏิทินนี้</p>
+      <div class="calendar-head"><button id="prevMonth" class="btn btn-light">‹</button><strong id="calendarLabel"></strong><button id="nextMonth" class="btn btn-light">›</button></div>
+      <div class="calendar" id="holidayCalendar"></div>
+      <p id="adminMessage" class="message"></p>
+    </section>
+  </main>
+  <footer>MLPR Dashboard · Team 1 · 2027</footer>
+
+  <dialog id="adminDialog">
+    <form id="adminLoginForm" method="dialog" class="dialog-card">
+      <button type="button" id="closeDialog" class="dialog-close">×</button>
+      <div class="eyebrow">ADMIN ACCESS</div><h2>เข้าสู่ระบบผู้ดูแล</h2>
+      <div class="field"><label for="adminEmail">อีเมล</label><input id="adminEmail" type="email" autocomplete="username" required /></div>
+      <div class="field"><label for="adminPassword">รหัสผ่าน</label><input id="adminPassword" type="password" autocomplete="current-password" required /></div>
+      <button class="btn btn-primary full" type="submit">เข้าสู่ระบบ</button>
+      <p id="loginMessage" class="message"></p>
+    </form>
+  </dialog>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
